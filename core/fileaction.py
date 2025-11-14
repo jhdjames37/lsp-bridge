@@ -67,6 +67,7 @@ class FileAction:
         self.external_file_link = external_file_link
         self.filepath = filepath
 
+        self.last_change_cursor_position = None
         self.last_change_cursor_time = -1.0
         self.last_change_file_time = -1.0
 
@@ -143,7 +144,7 @@ class FileAction:
     @property
     def last_change(self) -> Tuple[float, float]:
         """Return the last change information as a tuple."""
-        return self.last_change_file_time, self.last_change_cursor_time
+        return self.last_change_file_time, self.last_change_cursor_position
 
     def read_file(self):
         """Read file content."""
@@ -214,6 +215,7 @@ class FileAction:
 
         # Record last change information.
         self.last_change_file_time = time.time()
+        self.last_change_cursor_position = position
 
         # Send textDocument/completion 100ms later.
         if self.completion_block_kind_list is None:
@@ -326,6 +328,7 @@ class FileAction:
 
     def change_cursor(self, position):
         # Record change cursor time.
+        self.last_change_cursor_position = position
         self.last_change_cursor_time = time.time()
 
     def get_diagnostics_count(self):
