@@ -1258,7 +1258,12 @@ So we build this macro to restore postion after code format."
 
 (defun lsp-bridge-call-file-api (method &rest args)
   (if (lsp-bridge-is-remote-file)
-      (lsp-bridge-remote-send-lsp-request method args)
+      ;; Prevent infinite call of "can't find command xxx..."
+      ;; when the lsp server is not exist.
+      (when (if (boundp 'acm-backend-lsp-server-command-exist)
+                acm-backend-lsp-server-command-exist
+              t)  
+        (lsp-bridge-remote-send-lsp-request method args))
     (if (and buffer-file-name (file-remote-p (buffer-file-name)))
         (message "[LSP-Bridge] remote file \"%s\" is updating info... skip call %s."
                  (buffer-file-name) method)
